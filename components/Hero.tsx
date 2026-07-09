@@ -1,12 +1,19 @@
+// components/Hero.tsx
 "use client";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, MouseEvent } from "react";
 import { TypeAnimation } from 'react-type-animation';
 import Image from "next/image";
 
+// Add this interface for type safety
+interface MousePosition {
+  x: number;
+  y: number;
+}
+
 export default function Hero() {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const containerRef = useRef(null);
+  const [mousePosition, setMousePosition] = useState<MousePosition>({ x: 0, y: 0 });
+  const containerRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
@@ -18,15 +25,24 @@ export default function Hero() {
   const imageY = useTransform(scrollYProgress, [0, 1], [0, 100]);
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
+    // Fix: Added proper type for the event parameter
+    const handleMouseMove = (e: MouseEvent | globalThis.MouseEvent) => {
       setMousePosition({
         x: (e.clientX / window.innerWidth - 0.5) * 20,
         y: (e.clientY / window.innerHeight - 0.5) * 20,
       });
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
-    return () => window.removeEventListener("mousemove", handleMouseMove);
+    // Use a type assertion for the event listener
+    const mouseMoveHandler = (e: MouseEvent) => {
+      setMousePosition({
+        x: (e.clientX / window.innerWidth - 0.5) * 20,
+        y: (e.clientY / window.innerHeight - 0.5) * 20,
+      });
+    };
+
+    window.addEventListener("mousemove", mouseMoveHandler as any);
+    return () => window.removeEventListener("mousemove", mouseMoveHandler as any);
   }, []);
 
   const floatingIcons = [
@@ -127,7 +143,7 @@ export default function Hero() {
                 {/* Photo container */}
                 <div className="absolute inset-2 rounded-full overflow-hidden border-4 border-gray-800 bg-gray-800">
                   <Image
-                    src="/profile.jpg" // Replace with your photo path
+                    src="/profile.jpg"
                     alt="Jossy"
                     fill
                     className="object-cover hover:scale-110 transition-transform duration-500"

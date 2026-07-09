@@ -1,36 +1,60 @@
+// components/Contact.tsx
 "use client";
 import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef, useState, FormEvent } from "react";
 import { FaGithub, FaLinkedin, FaTwitter } from "react-icons/fa";
 import { HiMail, HiPhone } from "react-icons/hi";
+import { IconType } from "react-icons";
+
+interface FormData {
+  name: string;
+  email: string;
+  message: string;
+}
+
+interface ContactMethod {
+  icon: IconType;
+  label: string;
+  value: string;
+  href: string;
+}
+
+interface SocialLink {
+  icon: IconType;
+  href: string;
+  label: string;
+}
 
 export default function Contact() {
-  const sectionRef = useRef(null);
-  const [formData, setFormData] = useState({
+  const sectionRef = useRef<HTMLElement>(null);
+  const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
     message: ""
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null);
+  const [submitStatus, setSubmitStatus] = useState<string | null>(null);
   
   const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
 
-  const handleSubmit = async (e) => {
+  // Fix: Added proper type for the event parameter
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
     // Simulate form submission
     await new Promise(resolve => setTimeout(resolve, 1500));
     setSubmitStatus("success");
     setIsSubmitting(false);
+    // Reset form after successful submission
+    setFormData({ name: "", email: "", message: "" });
   };
 
-  const contactMethods = [
+  const contactMethods: ContactMethod[] = [
     { icon: HiMail, label: "Email", value: "your.email@gmail.com", href: "mailto:yosephdereje77@gmail.com" },
     { icon: HiPhone, label: "Phone", value: "+1 (555) 123-4567", href: "tel:+251913132561" },
   ];
 
-  const socialLinks = [
+  const socialLinks: SocialLink[] = [
     { icon: FaGithub, href: "https://github.com/yourusername", label: "GitHub" },
     { icon: FaLinkedin, href: "https://linkedin.com/in/yourusername", label: "LinkedIn" },
     { icon: FaTwitter, href: "https://twitter.com/yourusername", label: "Twitter" },
@@ -81,7 +105,30 @@ export default function Contact() {
           </motion.p>
         </motion.div>
 
-        
+        {/* Contact methods - Added this section that was missing */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.3 }}
+          className="grid md:grid-cols-2 gap-6 mb-12"
+        >
+          {contactMethods.map((method, index) => (
+            <motion.a
+              key={method.label}
+              href={method.href}
+              whileHover={{ scale: 1.02, y: -2 }}
+              className="flex items-center gap-4 p-4 bg-gray-800/30 backdrop-blur-sm rounded-xl border border-gray-700 hover:border-blue-500 transition-colors group"
+            >
+              <div className="p-3 bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-lg group-hover:from-blue-500/20 group-hover:to-purple-500/20 transition-colors">
+                <method.icon className="w-5 h-5 text-blue-400" />
+              </div>
+              <div>
+                <div className="text-sm text-gray-400">{method.label}</div>
+                <div className="text-white font-medium">{method.value}</div>
+              </div>
+            </motion.a>
+          ))}
+        </motion.div>
 
         {/* Contact form */}
         <motion.form
@@ -185,6 +232,7 @@ export default function Contact() {
               key={social.label}
               href={social.href}
               target="_blank"
+              rel="noopener noreferrer"
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.95 }}
               className="p-3 bg-gray-800/50 backdrop-blur-sm rounded-lg border border-gray-700 hover:border-blue-500 transition-colors group"
