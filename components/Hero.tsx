@@ -143,7 +143,7 @@ export default function Hero() {
                 {/* Photo container */}
                 <div className="absolute inset-2 rounded-full overflow-hidden border-4 border-gray-800 bg-gray-800">
                   <Image
-                    src="/profile.jpg"
+                    src="/profile.JPG"
                     alt="Jossy"
                     fill
                     className="object-cover hover:scale-110 transition-transform duration-500"
