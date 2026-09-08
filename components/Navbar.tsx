@@ -1,14 +1,17 @@
 // components/Navbar.tsx
 "use client";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useMobileSmoothScroll } from '@/hooks/useMobileSmoothScroll';
+import { X, Download, Maximize2, Minimize2 } from "lucide-react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [isScrolled, setIsScrolled] = useState(false);
+  const [showResumeModal, setShowResumeModal] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const { scrollY } = useScroll();
   
   const { scrollYProgress } = useScroll();
@@ -18,8 +21,6 @@ export default function Navbar() {
     [0, 100],
     ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0.95)"]
   );
-
-  const scrollToSection = useMobileSmoothScroll();
 
   const backdropBlur = useTransform(
     scrollY,
@@ -58,73 +59,26 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    
-    // If it's the home link or logo, scroll to the top
-    if (href === "#home" || href === "/#home") {
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
-      setIsOpen(false);
-      setActiveSection("home");
-      history.pushState(null, "", "/");
-      return;
-    }
-
-    const targetId = href.substring(1);
-    const targetElement = document.getElementById(targetId);
-    
-    if (targetElement) {
-      setIsOpen(false);
-      
-      setTimeout(() => {
-        const navbar = document.querySelector('nav');
-        const navbarHeight = navbar?.offsetHeight || 80;
-        
-        const elementPosition = targetElement.getBoundingClientRect().top;
-        const offsetPosition = elementPosition + window.pageYOffset - navbarHeight;
-
-        window.scrollTo({
-          top: offsetPosition,
-          behavior: "smooth",
-        });
-        
-        history.pushState(null, "", href);
-        setActiveSection(targetId);
-      }, 100);
+  const toggleFullscreen = () => {
+    const viewer = document.getElementById('resume-viewer');
+    if (!document.fullscreenElement) {
+      viewer?.requestFullscreen();
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen();
+      setIsFullscreen(false);
     }
   };
 
-  // Alternative: Using a simpler approach without setTimeout
-  const handleNavClickSimple = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    setIsOpen(false);
-    
-    if (href === "#home" || href === "/#home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      setActiveSection("home");
-      return;
-    }
+  // Listen for fullscreen change events
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
 
-    const targetId = href.substring(1);
-    const targetElement = document.getElementById(targetId);
-    
-    if (targetElement) {
-      const navbar = document.querySelector('nav');
-      const navbarHeight = navbar?.offsetHeight || 80;
-      const elementPosition = targetElement.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - navbarHeight;
-
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-      
-      setActiveSection(targetId);
-    }
-  };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   return (
     <>
@@ -235,17 +189,15 @@ export default function Navbar() {
               ))}
             </div>
 
-            {/* Resume/CV Button */}
+            {/* Resume/CV Button - Updated to open modal */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
               className="hidden md:block"
             >
-              <motion.a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
+              <motion.button
+                onClick={() => setShowResumeModal(true)}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className="relative px-5 py-2 rounded-lg overflow-hidden group"
@@ -256,7 +208,7 @@ export default function Navbar() {
                   <span>📄</span>
                   Resume
                 </span>
-              </motion.a>
+              </motion.button>
             </motion.div>
 
             {/* Mobile menu button */}
@@ -349,21 +301,21 @@ export default function Navbar() {
               </motion.div>
             ))}
             
-            {/* Mobile Resume Button */}
-            <motion.a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Mobile Resume Button - Updated to open modal */}
+            <motion.button
               initial={{ x: -20, opacity: 0 }}
               animate={isOpen ? { x: 0, opacity: 1 } : {}}
               transition={{ delay: 0.5 }}
-              className="flex items-center gap-3 px-4 py-3 mt-4 rounded-lg bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-gray-700 text-white"
-              onClick={() => setIsOpen(false)}
+              className="flex items-center gap-3 px-4 py-3 mt-4 w-full rounded-lg bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-gray-700 text-white"
+              onClick={() => {
+                setIsOpen(false);
+                setShowResumeModal(true);
+              }}
             >
               <span className="text-xl">📄</span>
               <span className="font-medium">View Resume</span>
               <span className="ml-auto text-sm text-gray-400">PDF</span>
-            </motion.a>
+            </motion.button>
           </div>
         </motion.div>
       </motion.nav>
@@ -373,6 +325,73 @@ export default function Navbar() {
         className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 origin-left"
         style={{ scaleX: scrollYProgress }}
       />
+
+      {/* Resume Viewer Modal */}
+      <AnimatePresence>
+        {showResumeModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-lg flex items-center justify-center p-4"
+            onClick={() => setShowResumeModal(false)}
+          >
+            <motion.div
+              id="resume-viewer"
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="relative w-full max-w-5xl h-[85vh] bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Modal Header */}
+              <div className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-gray-900/90 to-transparent flex items-center justify-between">
+                <h3 className="text-white font-semibold flex items-center gap-2">
+                  <span className="text-xl">📄</span>
+                  Resume
+                </h3>
+                
+                <div className="flex items-center gap-2">
+                  {/* Download Button */}
+                  <a
+                    href="/resume.pdf"
+                    download="Jossy_Resume.pdf"
+                    className="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors"
+                    title="Download Resume"
+                  >
+                    <Download className="w-5 h-5" />
+                  </a>
+                  
+                  {/* Fullscreen Button */}
+                  <button
+                    onClick={toggleFullscreen}
+                    className="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors"
+                    title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+                  >
+                    {isFullscreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
+                  </button>
+                  
+                  {/* Close Button */}
+                  <button
+                    onClick={() => setShowResumeModal(false)}
+                    className="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+
+              {/* PDF Viewer */}
+              <iframe
+                src="/resume.pdf#toolbar=0&navpanes=0&scrollbar=0"
+                className="w-full h-full pt-16"
+                style={{ border: 'none' }}
+                title="Resume Viewer"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
