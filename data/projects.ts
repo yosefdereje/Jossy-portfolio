@@ -18,18 +18,18 @@ export const projects = [
     github: "#",
     features:"#",
     type:"Full Stack",
-    demo: "ejerefullgospel.com",
+    demo: "https://ejerefullgospel.com",
     stack: ["Next.js", "Express", "MySQL","Tailwind CSS","Node.js"]
   },
    {
-    title: "Report Monitoring Dashboard",
+    title: "HFI Church Website",
     description:
-      "This project enables the ceo or staff to monitoring the transaction outgoing dfrom bank and income into the bank and thier differentce by taking excel data.",
-    image: "/church.png",
+      "This website make the mamber and church information centralized. and also it generated the report of the church and also it make the church information centralized.",
+    image: "/hfi.png",
     github: "#",
     features:"#",
-    type:"Full Stack",
-    demo: "abareport.amharabnak.com.et",
-    stack: ["Next.js", "MySQL","Tailwind CSS","Spring boot"]
+    type:"HFI website full stack",
+    demo: "https://hfichurch.com/",
+    stack: ["Next.js", "MySQL","Tailwind CSS","node js"]
   },
 ];

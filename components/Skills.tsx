@@ -298,7 +298,7 @@ export default function Skills() {
             Technology Stack Overview
           </h3>
           
-          <div className="relative h-64 flex items-center justify-center">
+          {/* <div className="relative h-64 flex items-center justify-center">
             {allSkills.map((skill, index) => {
               const angle = (index / allSkills.length) * Math.PI * 2;
               const radius = 100;
@@ -332,7 +332,7 @@ export default function Skills() {
                 </motion.div>
               );
             })}
-          </div>
+          </div> */}
         </motion.div>
 
         {/* Skill statistics */}
